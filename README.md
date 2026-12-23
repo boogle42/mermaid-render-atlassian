@@ -48,6 +48,10 @@ Load `dist/` at `chrome://extensions` with **Developer mode** on and **Load unpa
 2. `npm run package` writes `store/out/mermaid-render-atlassian-<version>.zip`. `scripts/store-images.sh` regenerates the listing images there too; the listing text is in `store/listing.md`.
 3. Upload it in the [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole).
 
+## Support
+
+If Mermaid Render is useful to you, you can [buy me a donut](https://ko-fi.com/jamiegoodfellow). 🍩
+
 ## Licence
 
 MIT. Bundles [Mermaid](https://github.com/mermaid-js/mermaid) (MIT).

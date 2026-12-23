@@ -87,3 +87,19 @@ button {
   color: var(--subtle);
   border-bottom: none;
 }
+
+.support {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.support a {
+  color: inherit;
+  text-underline-offset: 2px;
+}
+
+.support a:hover {
+  color: var(--text);
+}
