@@ -36,6 +36,8 @@ Self-hosted Jira, Confluence and Bitbucket Data Center are not supported.
 
 Open source: https://github.com/boogle42/mermaid-render-atlassian
 
+Find it useful? Buy me a donut: https://ko-fi.com/jamiegoodfellow
+
 Not affiliated with or endorsed by Atlassian. Jira, Confluence and Bitbucket are trademarks of Atlassian.
 ```
 
