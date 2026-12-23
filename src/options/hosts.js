@@ -7,7 +7,7 @@ export const BUILT_IN_HOSTS = [
 
 /**
  * Turns user input such as "jira.example.com", "https://wiki.example.com/display/X"
- * or "http://localhost:8090" into a Chrome match pattern for that host.
+ * or "http://localhost:8090" into a browser match pattern for that host.
  * Ports are dropped because match patterns match every port.
  * @param {string} input
  * @returns {string} match pattern, e.g. "https://jira.example.com/*"

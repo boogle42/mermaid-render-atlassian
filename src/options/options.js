@@ -1,5 +1,6 @@
 import { BUILT_IN_HOSTS, isBuiltIn, toMatchPattern } from './hosts.js';
 
+const api = globalThis.browser ?? globalThis.chrome;
 const builtInList = document.getElementById('built-in');
 const customList = document.getElementById('custom');
 const form = document.getElementById('add-form');
@@ -15,7 +16,7 @@ for (const { label } of BUILT_IN_HOSTS) {
 }
 
 async function getCustomHosts() {
-  const { customHosts = [] } = await chrome.storage.sync.get('customHosts');
+  const { customHosts = [] } = await api.storage.sync.get('customHosts');
   return customHosts;
 }
 
@@ -30,7 +31,7 @@ async function renderCustomHosts() {
     return;
   }
   for (const pattern of hosts) {
-    const granted = await chrome.permissions.contains({ origins: [pattern] });
+    const granted = await api.permissions.contains({ origins: [pattern] });
     const li = document.createElement('li');
     const name = document.createElement('span');
     name.textContent = displayHost(pattern) + (granted ? '' : ' (access not granted)');
@@ -38,8 +39,8 @@ async function renderCustomHosts() {
     remove.type = 'button';
     remove.textContent = 'Remove';
     remove.addEventListener('click', async () => {
-      await chrome.storage.sync.set({ customHosts: (await getCustomHosts()).filter((h) => h !== pattern) });
-      await chrome.permissions.remove({ origins: [pattern] }).catch(() => {});
+      await api.storage.sync.set({ customHosts: (await getCustomHosts()).filter((h) => h !== pattern) });
+      await api.permissions.remove({ origins: [pattern] }).catch(() => {});
       renderCustomHosts();
     });
     li.append(name, remove);
@@ -62,26 +63,26 @@ form.addEventListener('submit', (event) => {
     return;
   }
   // permissions.request must run synchronously inside the click/submit gesture.
-  chrome.permissions.request({ origins: [pattern] }).then(async (granted) => {
+  api.permissions.request({ origins: [pattern] }).then(async (granted) => {
     if (!granted) {
       errorText.textContent = 'Access was not granted, so the site was not added.';
       return;
     }
     const hosts = await getCustomHosts();
-    if (!hosts.includes(pattern)) await chrome.storage.sync.set({ customHosts: [...hosts, pattern] });
+    if (!hosts.includes(pattern)) await api.storage.sync.set({ customHosts: [...hosts, pattern] });
     hostInput.value = '';
     renderCustomHosts();
   });
 });
 
-const { theme } = await chrome.storage.sync.get({ theme: 'auto' });
+const { theme } = await api.storage.sync.get({ theme: 'auto' });
 for (const radio of document.querySelectorAll('input[name="theme"]')) {
   radio.checked = radio.value === theme;
-  radio.addEventListener('change', () => chrome.storage.sync.set({ theme: radio.value }));
+  radio.addEventListener('change', () => api.storage.sync.set({ theme: radio.value }));
 }
 
 const liveLink = document.getElementById('live-link');
-liveLink.checked = (await chrome.storage.sync.get({ liveLink: true })).liveLink;
-liveLink.addEventListener('change', () => chrome.storage.sync.set({ liveLink: liveLink.checked }));
+liveLink.checked = (await api.storage.sync.get({ liveLink: true })).liveLink;
+liveLink.addEventListener('change', () => api.storage.sync.set({ liveLink: liveLink.checked }));
 
 renderCustomHosts();

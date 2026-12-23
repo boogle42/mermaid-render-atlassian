@@ -2,14 +2,19 @@
   "name": "mermaid-render-atlassian",
   "version": "0.2.1",
   "private": true,
-  "description": "Chrome extension that renders Mermaid code blocks as diagrams in Jira, Confluence and Bitbucket.",
+  "description": "Browser extension that renders Mermaid code blocks as diagrams in Jira, Confluence and Bitbucket.",
   "type": "module",
   "license": "MIT",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:chrome": "node scripts/build.mjs chrome",
+    "build:firefox": "node scripts/build.mjs firefox",
     "icons": "node scripts/icons.mjs",
     "test": "node --test test/",
-    "package": "npm run build && node scripts/package.mjs"
+    "package": "npm run build && node scripts/package.mjs",
+    "package:chrome": "npm run build:chrome && node scripts/package.mjs chrome",
+    "package:firefox": "npm run build:firefox && node scripts/package.mjs firefox",
+    "amo:sync": "node scripts/amo-sync.mjs"
   },
   "devDependencies": {
     "mermaid": "12.2.0"

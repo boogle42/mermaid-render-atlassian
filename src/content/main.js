@@ -13,6 +13,7 @@
   if (globalThis.__mermaidRenderLoaded) return;
   globalThis.__mermaidRenderLoaded = true;
 
+  const api = globalThis.browser ?? globalThis.chrome;
   const { CODE_BLOCK_TARGETS, isMermaidSource } = globalThis.MermaidRenderDetect;
   const { mermaidLiveUrl } = globalThis.MermaidRenderLive;
   const { open: openViewer } = globalThis.MermaidRenderViewer;
@@ -37,9 +38,32 @@
   let renderSeq = 0;
   let renderQueue = Promise.resolve();
 
+  const usesEsm = Boolean(
+    api.runtime
+      .getManifest?.()
+      ?.web_accessible_resources?.some((r) => r.resources?.includes('vendor/mermaid.esm.min.mjs')),
+  );
+
   function loadMermaid() {
     if (globalThis.mermaid) return Promise.resolve(globalThis.mermaid);
-    mermaidLoading ??= chrome.runtime.sendMessage({ type: 'load-mermaid' }).then((res) => {
+    if (usesEsm) {
+      mermaidLoading ??= import(api.runtime.getURL('vendor/mermaid.esm.min.mjs')).then(
+        (mod) => {
+          globalThis.mermaid = mod?.default ?? globalThis.mermaid;
+          if (!globalThis.mermaid) {
+            mermaidLoading = null;
+            throw new Error('Mermaid failed to load');
+          }
+          return globalThis.mermaid;
+        },
+        (err) => {
+          mermaidLoading = null;
+          throw err;
+        },
+      );
+      return mermaidLoading;
+    }
+    mermaidLoading ??= api.runtime.sendMessage({ type: 'load-mermaid' }).then((res) => {
       if (!res?.ok || !globalThis.mermaid) {
         mermaidLoading = null;
         throw new Error(res?.error || 'Mermaid failed to load');
@@ -158,7 +182,10 @@
       const { svg } = await mermaid.render(id, state.source);
       if (blocks.get(wrapper) !== state) return;
       // securityLevel 'strict' sanitises the SVG with DOMPurify before it is returned.
-      state.canvas.innerHTML = svg;
+      const doc = new DOMParser().parseFromString(svg, 'text/html');
+      state.canvas.replaceChildren(
+        ...Array.from(doc.body.childNodes, (node) => document.importNode(node, true)),
+      );
       state.theme = theme;
       state.error = null;
     } catch (err) {
@@ -238,12 +265,12 @@
   });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerenderForTheme);
 
-  chrome.storage.sync.get({ theme: 'auto', liveLink: true }).then(({ theme, liveLink }) => {
+  api.storage.sync.get({ theme: 'auto', liveLink: true }).then(({ theme, liveLink }) => {
     themeSetting = theme;
     liveLinkEnabled = liveLink;
     scan();
   });
-  chrome.storage.onChanged.addListener((changes, area) => {
+  api.storage.onChanged.addListener((changes, area) => {
     if (area !== 'sync') return;
     if (changes.liveLink) {
       liveLinkEnabled = changes.liveLink.newValue ?? true;

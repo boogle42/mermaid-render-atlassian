@@ -1,6 +1,6 @@
 # Chrome Web Store listing
 
-Paste-ready text for the developer console. Upload `store/out/mermaid-render-atlassian-<version>.zip` from `npm run package`; images come from `scripts/store-images.sh`, also in `store/out/`.
+Paste-ready text for the extension store dashboards. Upload `store/out/mermaid-render-atlassian-<version>-chrome.zip` or `-firefox.zip` from `npm run package`; images come from `scripts/store-images.sh`, also in `store/out/`.
 
 ## Store listing tab
 
@@ -80,3 +80,17 @@ Not affiliated with or endorsed by Atlassian. Jira, Confluence and Bitbucket are
 - **Payments:** Free.
 - **Visibility:** Public, or Unlisted to share by link only.
 - **Regions:** All regions.
+
+## Firefox Add-ons (AMO)
+
+- **Package:** `store/out/mermaid-render-atlassian-<version>-firefox.zip` (built via `npm run package:firefox`).
+- **Add-on ID:** `mermaid-render-atlassian@boogle42.github.io` (set in `scripts/build.mjs`; permanent once first submitted to AMO).
+- **Minimum Firefox version:** `142.0` (required for `data_collection_permissions` on Desktop and Android).
+- **Category:** Web Development.
+- **Listing text & images:** Reuse the Summary, Description, Homepage URL, Support URL, Privacy policy URL, and screenshots from above.
+- **Data collection:** Declared in `manifest.json` via `browser_specific_settings.gecko.data_collection_permissions.required: ["none"]`.
+- **Source code / reviewer notes:**
+  - All extension source code under `src/` is plain, unminified JavaScript/CSS/HTML.
+  - Firefox bundles Mermaid's split ESM build verbatim from `mermaid@12.2.0` on npm (`vendor/mermaid.esm.min.mjs` and `vendor/chunks/mermaid.esm.min/*.mjs`, no `.map` files) so every file stays well under AMO's 5 MB parsing limit, with its license at `vendor/MERMAID-LICENSE`.
+  - Rendered SVGs are sanitized by Mermaid's built-in DOMPurify (`securityLevel: 'strict'`) and inserted via `DOMParser` + `document.importNode`.
+  - If AMO requests a source archive, generate it with `git archive -o store/out/mermaid-render-atlassian-<version>-source.zip HEAD` and note the build command: `npm ci && npm run build:firefox` (Node.js 20+, output in `dist/firefox/`).

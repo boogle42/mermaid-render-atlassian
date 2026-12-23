@@ -1,6 +1,6 @@
 # Mermaid Render for Jira, Confluence & Bitbucket
 
-A Chrome extension that shows Mermaid code blocks as diagrams in Jira, Confluence and Bitbucket.
+A browser extension for Chrome and Firefox (plus other Chromium browsers) that shows Mermaid code blocks as diagrams in Jira, Confluence and Bitbucket.
 
 **[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/elmjlcohbkidocbmlkghepmkbnikeelo)**
 
@@ -28,25 +28,29 @@ Click the toolbar icon:
 
 - **Diagram theme:** match the page, always light, or always dark.
 - **Toolbar:** show or hide the Open in Mermaid Live link.
-- **Sites:** add other Atlassian Cloud hosts, such as a custom domain. Chrome asks for access to each one. Self-hosted Data Center sites are not supported.
+- **Sites:** add other Atlassian Cloud hosts, such as a custom domain. Your browser asks for access to each one. Self-hosted Data Center sites are not supported.
 
 ## Development
 
 ```sh
 npm install
 npm test          # unit tests for detection and host parsing
-npm run build     # assembles dist/
+npm run build     # assembles dist/chrome/ and dist/firefox/
 ```
 
-Load `dist/` at `chrome://extensions` with **Developer mode** on and **Load unpacked**. After code changes, run `npm run build` and click the reload icon on the extension card.
+- **Chrome:** Load `dist/chrome/` at `chrome://extensions` with **Developer mode** on and **Load unpacked**. After code changes, run `npm run build:chrome` and click the reload icon on the extension card.
+- **Firefox (142+):** Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on...**, and select `dist/firefox/manifest.json`. After code changes, run `npm run build:firefox` and click **Reload**.
 
 `npm run icons` regenerates the PNG icons from `scripts/icon.svg` (needs `rsvg-convert`).
 
 ## Publishing
 
 1. Bump `version` in `src/manifest.json` and `package.json`.
-2. `npm run package` writes `store/out/mermaid-render-atlassian-<version>.zip`. `scripts/store-images.sh` regenerates the listing images there too; the listing text is in `store/listing.md`.
-3. Upload it in the [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole).
+2. `npm run package` writes:
+   - `store/out/mermaid-render-atlassian-<version>-chrome.zip` (Chrome Web Store)
+   - `store/out/mermaid-render-atlassian-<version>-firefox.zip` (Firefox Add-ons / AMO)
+   `scripts/store-images.sh` regenerates the listing images in `store/out/`; the listing text and reviewer notes are in `store/listing.md`.
+3. Upload to the [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole) or [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/).
 
 ## Support
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Renders the Chrome Web Store images into store/out/ with headless Chrome:
+# Renders the Chrome Web Store and Firefox AMO images into store/out/ with headless Chrome:
 # three 1280x800 screenshots, the 440x280 promo tile and the 128x128 store icon.
 set -euo pipefail
 
@@ -10,7 +10,7 @@ profile="$(mktemp -d)"
 trap 'rm -rf "$profile"' EXIT
 
 mkdir -p "$out"
-[[ -f "$root/dist/vendor/mermaid.min.js" ]] || node "$root/scripts/build.mjs"
+[[ -f "$root/dist/chrome/vendor/mermaid.min.js" ]] || node "$root/scripts/build.mjs" chrome
 
 shot() {
   local scene=$1 size=$2 file=$3

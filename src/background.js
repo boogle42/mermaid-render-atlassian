@@ -3,6 +3,7 @@
  * scripts for any extra Atlassian hosts the user added in settings.
  */
 
+const api = globalThis.browser ?? globalThis.chrome;
 const CUSTOM_SCRIPT_ID = 'custom-hosts';
 const CONTENT_SCRIPT = {
   js: ['content/detect.js', 'content/live.js', 'content/viewer.js', 'content/main.js'],
@@ -10,11 +11,15 @@ const CONTENT_SCRIPT = {
   runAt: 'document_idle',
 };
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+api.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type !== 'load-mermaid' || !sender.tab) return false;
-  chrome.scripting
+  const target =
+    typeof sender.frameId === 'number'
+      ? { tabId: sender.tab.id, frameIds: [sender.frameId] }
+      : { tabId: sender.tab.id };
+  api.scripting
     .executeScript({
-      target: { tabId: sender.tab.id, frameIds: [sender.frameId] },
+      target,
       files: ['vendor/mermaid.min.js'],
     })
     .then(
@@ -25,26 +30,31 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 async function syncCustomHosts() {
-  const { customHosts = [] } = await chrome.storage.sync.get('customHosts');
+  const { customHosts = [] } = await api.storage.sync.get('customHosts');
   const granted = [];
   for (const origin of customHosts) {
-    if (await chrome.permissions.contains({ origins: [origin] })) granted.push(origin);
+    if (await api.permissions.contains({ origins: [origin] })) granted.push(origin);
   }
-  const registered = await chrome.scripting.getRegisteredContentScripts({ ids: [CUSTOM_SCRIPT_ID] });
-  if (registered.length) await chrome.scripting.unregisterContentScripts({ ids: [CUSTOM_SCRIPT_ID] });
+  const registered = await api.scripting.getRegisteredContentScripts({ ids: [CUSTOM_SCRIPT_ID] });
+  if (registered.length) await api.scripting.unregisterContentScripts({ ids: [CUSTOM_SCRIPT_ID] });
   if (granted.length) {
-    await chrome.scripting.registerContentScripts([
+    await api.scripting.registerContentScripts([
       { id: CUSTOM_SCRIPT_ID, matches: granted, persistAcrossSessions: true, ...CONTENT_SCRIPT },
     ]);
   }
 }
 
-chrome.runtime.onInstalled.addListener(syncCustomHosts);
-chrome.runtime.onStartup.addListener(syncCustomHosts);
-chrome.permissions.onAdded.addListener(syncCustomHosts);
-chrome.permissions.onRemoved.addListener(syncCustomHosts);
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'sync' && changes.customHosts) syncCustomHosts();
+let syncQueue = Promise.resolve();
+function queueSync() {
+  syncQueue = syncQueue.then(syncCustomHosts, syncCustomHosts);
+}
+
+api.runtime.onInstalled.addListener(queueSync);
+api.runtime.onStartup.addListener(queueSync);
+api.permissions.onAdded.addListener(queueSync);
+api.permissions.onRemoved.addListener(queueSync);
+api.storage.onChanged.addListener((changes, area) => {
+  if (area === 'sync' && changes.customHosts) queueSync();
 });
 
-chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
+api.action.onClicked.addListener(() => api.runtime.openOptionsPage());
