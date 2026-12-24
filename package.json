@@ -14,7 +14,10 @@
     "package": "npm run build && node scripts/package.mjs",
     "package:chrome": "npm run build:chrome && node scripts/package.mjs chrome",
     "package:firefox": "npm run build:firefox && node scripts/package.mjs firefox",
-    "amo:sync": "node scripts/amo-sync.mjs"
+    "amo:sync": "node scripts/amo-sync.mjs",
+    "cws:status": "node scripts/cws.mjs status",
+    "cws:upload": "npm run package:chrome && node scripts/cws.mjs upload",
+    "cws:publish": "npm run package:chrome && node scripts/cws.mjs publish"
   },
   "devDependencies": {
     "mermaid": "12.2.0"

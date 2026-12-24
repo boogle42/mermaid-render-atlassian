@@ -51,6 +51,8 @@ npm run build     # assembles dist/chrome/ and dist/firefox/
    - `store/out/mermaid-render-atlassian-<version>-firefox.zip` (Firefox Add-ons / AMO)
    `scripts/store-images.sh` regenerates the listing images in `store/out/`; the listing text and reviewer notes are in `store/listing.md`.
 3. Upload to the [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole) or [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/).
+   - **Chrome CLI (API v2):** `npm run cws:status` checks review/published state; `npm run cws:upload` uploads the package; `npm run cws:publish` uploads and submits for review (uses `~/.sidehustle/google-chrome-web-store.json`).
+   - **Firefox CLI (AMO API v5):** `npm run amo:sync` syncs listing metadata and screenshots from `src/manifest.json`, `store/listing.md` and `PRIVACY.md` (uses `~/.sidehustle/mozilla.credentials`).
 
 ## Support
 
